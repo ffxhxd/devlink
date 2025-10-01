@@ -5,22 +5,50 @@ import { UserModel } from './models/user.js';
 
 // this line creates a new express application/server instance
 const app = express();
+app.use(express.json()); // to parse json body
 
 app.post("/signup", async (req, res) => {
-    const userObj = {
-        firstName: "Hizaif",
-        lastName: "Naseer",
-        email: "huzaif@fahad.com",
-        password: "2587223485",
-        age: 18
-    }
-    // create a new instance of user model
+    const userObj = req.body;
     try {
         const user = new UserModel(userObj);
         await user.save();
         res.send("user added successfully")
     } catch (err) {
         res.status(500).send("Error creating user: " + err.message);
+    }
+})
+
+// gget user by email 
+app.post("/user", async (req, res) => {
+    const emailId = req.body.emailId;
+    try {
+        const user = await UserModel.findOne({ email: emailId });
+        if(!user){
+            return res.status(404).send("User not found");
+        }else{
+            return res.send(user);
+        }
+    } catch (err) {
+        res.status(500).send("Error fetching user: " + err.message);
+    }
+    // try {
+    //     const user = await UserModel.find({ email: emailId });
+    //     if (user.length === 0) {
+    //         return res.status(404).send("User not found");
+    //     } else {
+    //         res.send(user);
+    //     }
+    // } catch (err) {
+    //     res.status(400).send("Error fetching user: " + err.message);
+    // }
+})
+
+app.get("/feed", async (req, res) => {
+    try {
+        const users = await UserModel.find({});
+        res.send(users);
+    } catch (err) {
+        res.status(500).send("Error fetching feed: " + err.message);
     }
 })
 
